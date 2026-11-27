@@ -204,6 +204,33 @@
       transform: translateY(-3px);
       box-shadow: 0 0 32px rgba(176, 74, 255, 0.85);
     }
+    .social-x-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(15, 20, 34, 0.88);
+      color: #fff !important;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 11px 20px;
+      border-radius: 28px;
+      border: 1.8px solid rgba(2, 245, 251, 0.55);
+      box-shadow: 0 0 16px rgba(2, 245, 251, 0.22);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .social-x-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--neon-cyan);
+      background: rgba(2, 245, 251, 0.14);
+      box-shadow: 0 0 24px rgba(2, 245, 251, 0.55);
+    }
+    .social-x-icon {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
     .hero-visual {
       position: relative;
       display: flex;
@@ -819,6 +846,7 @@
         <li><a href="#tienda">Tienda</a></li>
         <li><a href="#galeria">Galería</a></li>
         <li><a href="privacy.html">Privacidad</a></li>
+        <li><a href="https://x.com/criscamilotv" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;"><svg class="social-x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@criscamilotv</a></li>
         <li><a href="#descarga" class="nav-btn">Tester Google Play</a></li>
       </ul>
     </div>
@@ -836,6 +864,10 @@
         </a>
         <a href="#maker" class="jelly-btn-purple">
           <span>🛠️ Orions Maker & Niveles Mundiales</span>
+        </a>
+        <a href="https://x.com/criscamilotv" target="_blank" rel="noopener noreferrer" class="social-x-btn">
+          <svg class="social-x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span>Seguir en X (@criscamilotv)</span>
         </a>
       </div>
     </div>
@@ -1168,14 +1200,18 @@
         <img src="images/icon.png" alt="Logo de Orión's Journey">
         <span>ORIÓN'S JOURNEY</span>
       </div>
-      <div style="display: flex; gap: 24px; align-items: center;">
+      <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+        <a href="https://x.com/criscamilotv" target="_blank" rel="noopener noreferrer" class="social-x-btn" style="padding: 8px 16px; font-size: 13.5px;">
+          <svg class="social-x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span>@criscamilotv</span>
+        </a>
         <a href="privacy.html" style="color: var(--neon-cyan); text-decoration: none; font-weight: 600;">Política de Privacidad</a>
         <a href="mailto:doblectabares@gmail.com" style="color: var(--text-muted); text-decoration: none;">Contacto: doblectabares@gmail.com</a>
       </div>
     </div>
     <div class="footer-bottom">
       <p>© 2026 Orión's Journey • Desarrollado por <strong>Cristian Camilo Tabares</strong>. Todos los derechos reservados.</p>
-      <p style="margin-top: 6px;">Soporte oficial: <a href="mailto:doblectabares@gmail.com">doblectabares@gmail.com</a> • Paquete de aplicación: <code>com.cristiantabares.orionsjourney</code></p>
+      <p style="margin-top: 6px;">X oficial: <a href="https://x.com/criscamilotv" target="_blank" rel="noopener noreferrer">@criscamilotv</a> • Soporte oficial: <a href="mailto:doblectabares@gmail.com">doblectabares@gmail.com</a> • Paquete de aplicación: <code>com.cristiantabares.orionsjourney</code></p>
     </div>
   </footer>
 
