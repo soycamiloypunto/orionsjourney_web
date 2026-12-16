@@ -380,17 +380,17 @@
       <div class="card item-card">
         <img src="images/enemy_bomb.png" alt="Bomba" />
         <h3 data-i18n="en1_t">Bomba</h3>
-        <p data-i18n="en1_d">Enciende su mecha cuando Orión entra en su rango y detona en una explosión.</p>
+        <p data-i18n="en1_d">Enciende su mecha cuando Orión se acerca y detona en una explosión 2.5D que resta 1 corazón.</p>
       </div>
       <div class="card item-card">
-        <img src="images/enemy_aranita.png" alt="Araña" />
+        <canvas id="spiderWebCard" width="110" height="96" style="width:96px;height:88px;"></canvas>
         <h3 data-i18n="en2_t">Araña</h3>
-        <p data-i18n="en2_d">Teje telarañas para atrapar a Orión; salta sobre su cabeza para derrotarla.</p>
+        <p data-i18n="en2_d">Camina por su telaraña circular disparando bolas de seda; golpéala 3 veces desde cualquier lado para derrotarla.</p>
       </div>
       <div class="card item-card">
         <img src="images/enemy_anguila.png" alt="Anguila Eléctrica" />
         <h3 data-i18n="en3_t">Anguila Eléctrica</h3>
-        <p data-i18n="en3_d">Patrulla el mapa descargando electricidad a cualquiera que cruce su camino.</p>
+        <p data-i18n="en3_d">Patrulla el mapa descargando rayos eléctricos a cualquiera que cruce su camino.</p>
       </div>
     </div>
 
@@ -470,9 +470,9 @@
         obj1_t: "Barril Rompible", obj1_d: "Resiste 3 golpes antes de quebrarse y caer al vacío. Calcula bien tus rebotes.",
         obj2_t: "Turbina de Impulso", obj2_d: "Genera corrientes de viento que desvían o elevan a Orión en pleno vuelo.",
         obj3_t: "Llanta de Rebote", obj3_d: "Superficie elástica para ganar altura y alcanzar monedas o Aros lejanos.",
-        en1_t: "Bomba", en1_d: "Enciende su mecha cuando Orión entra en su rango y detona en una explosión.",
-        en2_t: "Araña", en2_d: "Teje telarañas para atrapar a Orión; salta sobre su cabeza para derrotarla.",
-        en3_t: "Anguila Eléctrica", en3_d: "Patrulla el mapa descargando electricidad a cualquiera que cruce su camino.",
+        en1_t: "Bomba", en1_d: "Enciende su mecha cuando Orión se acerca y detona en una explosión 2.5D que resta 1 corazón.",
+        en2_t: "Araña", en2_d: "Camina por su telaraña circular disparando bolas de seda; golpéala 3 veces desde cualquier lado para derrotarla.",
+        en3_t: "Anguila Eléctrica", en3_d: "Patrulla el mapa descargando rayos eléctricos a cualquiera que cruce su camino.",
         boss_tag: "GUARDIÁN DEL PLANETA 1",
         boss_desc: "El primer gigante mecánico que custodia el desierto de chatarra. Esquiva su defensa, busca su punto débil holográfico y supera su prueba... aún quedan otros 3 guardianes esperándote en el resto de la galaxia.",
         gal_title: "Capturas y Orion's Maker", gal_sub: "Explora la historia, personaliza a Orión o diseña y comparte tus propios niveles con la comunidad.",
@@ -500,9 +500,9 @@
         obj1_t: "Breakable Barrel", obj1_d: "Withstands 3 hits before cracking and falling away. Time your bounces carefully.",
         obj2_t: "Wind Turbine", obj2_d: "Creates strong air currents that lift or redirect Orion mid-flight.",
         obj3_t: "Bounce Tire", obj3_d: "Springy surface to gain height and reach distant coins or Rings.",
-        en1_t: "Bomb", en1_d: "Ignites its fuse when Orion enters its range and detonates in an explosion.",
-        en2_t: "Spider", en2_d: "Weaves webs to trap Orion; bounce on its head to defeat it.",
-        en3_t: "Electric Eel", en3_d: "Patrols the map delivering electric shocks to anyone crossing its path.",
+        en1_t: "Bomb", en1_d: "Ignites its fuse when Orion gets close and detonates in a 2.5D blast dealing 1 heart of damage.",
+        en2_t: "Spider", en2_d: "Walks across its circular spiderweb firing silk balls; hit it 3 times from any side to defeat it.",
+        en3_t: "Electric Eel", en3_d: "Patrols the map delivering electric bolts to anyone crossing its path.",
         boss_tag: "PLANET 1 GUARDIAN",
         boss_desc: "The first mechanical giant guarding the scrapyard desert. Dodge its defense, find its holographic weak spot, and pass its test... 3 more guardians await across the galaxy.",
         gal_title: "Screenshots & Orion's Maker", gal_sub: "Explore the story, customize Orion, or build and share your own levels with the community.",
@@ -527,6 +527,83 @@
     function closeLightbox() {
       document.getElementById("lightbox").classList.remove("open");
     }
+
+    // Live 2.5D Spider Card (Circular web + 6 articulated thorax legs + chomping pincers matching in-game design!)
+    (function initSpiderCard() {
+      const c = document.getElementById("spiderWebCard");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const img = new Image();
+      img.src = "images/enemy_aranita.png";
+      function render(ts) {
+        const t = ts * 0.001;
+        const w = c.width, h = c.height, cx = w * 0.5, cy = h * 0.52;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Subtle circular spiderweb
+        ctx.save();
+        ctx.strokeStyle = "rgba(218, 228, 255, 0.28)";
+        ctx.lineWidth = 1;
+        for (let k = 0; k < 10; k++) {
+          const a = (Math.PI * 2 * k) / 10;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * 44, cy + Math.sin(a) * 44); ctx.stroke();
+        }
+        for (let r = 14; r <= 42; r += 14) {
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+
+        const bob = Math.sin(t * 5.2) * 1.8;
+        const sy = cy + bob;
+
+        // 2. 6 Articulated walking legs UNDER body (anchored to thorax, never crossing head!)
+        ctx.save();
+        ctx.translate(cx, sy);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        const baseY = [-6, 0, 6], kneeX = [20, 25, 22], kneeY = [-14, -2, 10], footX = [17, 30, 25], footY = [-22, 8, 22];
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 3; i++) {
+            const ph = t * 5.6 + i * 1.65 + (side > 0 ? 1.1 : 0);
+            const w1 = Math.sin(ph) * 2.8, w2 = Math.cos(ph * 1.15) * 3.2;
+            const ax = side * 10, ay = baseY[i];
+            const kx = side * (kneeX[i] + w1 * 0.4), ky = kneeY[i] + w1;
+            const fx = side * (footX[i] + w2 * 0.6), fy = footY[i] + w2;
+            ctx.strokeStyle = "#381248"; ctx.lineWidth = 4.2;
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+            ctx.strokeStyle = "#8e48cd"; ctx.lineWidth = 2.0;
+            ctx.beginPath(); ctx.moveTo(ax, ay - 0.5); ctx.lineTo(kx, ky - 0.5); ctx.lineTo(fx, fy - 0.5); ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 3. Exact 3D spider sprite body
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.translate(cx, sy);
+          ctx.rotate(38 * Math.PI / 180);
+          const sc = 48 / img.naturalHeight;
+          const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+          ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.restore();
+        }
+
+        // 4. Animated chomping pincers (tenazas)
+        const chomp = 0.5 + 0.5 * Math.sin(t * 7.5);
+        const ang = (8 + chomp * 18) * Math.PI / 180;
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.translate(cx + side * 4.5, sy + 16);
+          ctx.rotate(side * -ang);
+          ctx.fillStyle = "#481860"; ctx.strokeStyle = "#dab2ff"; ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(side * 4.5, 3); ctx.lineTo(side * 3, 8.5); ctx.lineTo(-side * 0.8, 6.5); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
   </script>
 </body>
 </html>
