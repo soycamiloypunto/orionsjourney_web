@@ -114,12 +114,40 @@
       border: 1px solid rgba(120, 220, 255, 0.35);
       box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
     }
-    .hero-orion {
-      position: absolute; right: 16px; bottom: 12px; width: 96px;
-      filter: drop-shadow(0 10px 18px rgba(0,0,0,0.65));
-      animation: floatY 3.4s ease-in-out infinite;
+
+    /* Interactive Floating Orion (Bottom-Right Corner -> Flies randomly across screen on click/tap!) */
+    #orionFlightTrail {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 59;
     }
-    @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+    .floating-orion {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      width: 78px; height: 78px; cursor: pointer; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 8px 18px rgba(44, 242, 255, 0.42));
+      transition: filter 0.2s ease;
+    }
+    .floating-orion:hover {
+      filter: drop-shadow(0 0 22px rgba(44, 242, 255, 0.85));
+    }
+    .floating-orion img {
+      width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+    }
+    .floating-orion.idle {
+      animation: floatY 3.0s ease-in-out infinite;
+    }
+    .floating-orion .orion-hint {
+      position: absolute; bottom: 100%; right: 4px; margin-bottom: 6px;
+      background: rgba(12, 10, 32, 0.88); border: 1px solid rgba(44, 242, 255, 0.45);
+      color: #8bf5ff; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+      padding: 3px 9px; border-radius: 999px; pointer-events: none;
+      opacity: 0; transform: translateY(4px); transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .floating-orion.idle:hover .orion-hint {
+      opacity: 1; transform: translateY(0);
+    }
+    @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
 
     /* Sections */
     .section { max-width: 1120px; margin: 0 auto; padding: 56px 20px; }
@@ -222,7 +250,7 @@
     @media (max-width: 900px) {
       .hero-inner, .lore-grid, .planets-grid, .grid-3, .gallery-grid, .boss-box { grid-template-columns: 1fr; }
       .nav-links { display: none; }
-      .hero-orion { width: 74px; }
+      .floating-orion { width: 64px; height: 64px; right: 14px; bottom: 14px; }
     }
   </style>
 </head>
@@ -239,6 +267,7 @@
         <li><a href="#planetas" data-i18n="nav_planets">Planetas</a></li>
         <li><a href="#jugabilidad" data-i18n="nav_gameplay">Jugabilidad</a></li>
         <li><a href="#galeria" data-i18n="nav_gallery">Galería</a></li>
+        <li><a href="shader_lab.html" data-i18n="nav_lab" style="color:var(--cyan);font-weight:700;">Laboratorio GPU</a></li>
         <li><a href="privacy.html" data-i18n="nav_privacy">Privacidad</a></li>
       </ul>
       <button class="lang-btn" id="langToggle" onclick="toggleLang()">EN</button>
@@ -258,12 +287,12 @@
         <div class="cta-row">
           <a href="#galeria" class="btn btn-primary" data-i18n="hero_cta1">Ver Capturas</a>
           <a href="#historia" class="btn btn-secondary" data-i18n="hero_cta2">Conocer el Inicio</a>
+          <a href="shader_lab.html" class="btn btn-secondary" data-i18n="hero_cta3" style="border-color:rgba(44,242,255,0.45);color:#8bf5ff;">🧪 Laboratorio GPU</a>
         </div>
       </div>
       <div class="hero-visual">
         <div class="hero-card">
           <img src="images/banner_collage.png" alt="Orion's Journey — 4 Planetas" />
-          <img src="images/orion_default.png" alt="Orión" class="hero-orion" />
         </div>
       </div>
     </div>
@@ -375,10 +404,10 @@
       </div>
     </div>
 
-    <!-- 3 Enemigos -->
+    <!-- 3 Enemigos (animados con sus diseños finales 2.5D del laboratorio GPU) -->
     <div class="grid-3">
       <div class="card item-card">
-        <img src="images/enemy_bomb.png" alt="Bomba" />
+        <canvas id="bombCard" width="110" height="96" style="width:96px;height:88px;"></canvas>
         <h3 data-i18n="en1_t">Bomba</h3>
         <p data-i18n="en1_d">Enciende su mecha cuando Orión se acerca y detona en una explosión 2.5D que resta 1 corazón.</p>
       </div>
@@ -388,7 +417,7 @@
         <p data-i18n="en2_d">Camina por su telaraña circular disparando bolas de seda; golpéala 3 veces desde cualquier lado para derrotarla.</p>
       </div>
       <div class="card item-card">
-        <img src="images/enemy_anguila.png" alt="Anguila Eléctrica" />
+        <canvas id="eelCard" width="110" height="96" style="width:96px;height:88px;"></canvas>
         <h3 data-i18n="en3_t">Anguila Eléctrica</h3>
         <p data-i18n="en3_d">Patrulla el mapa descargando rayos eléctricos a cualquiera que cruce su camino.</p>
       </div>
@@ -435,12 +464,20 @@
 
   <footer>
     <div class="footer-links">
+      <a href="shader_lab.html" data-i18n="nav_lab" style="color:var(--cyan);">Laboratorio GPU</a>
       <a href="privacy.html" data-i18n="nav_privacy">Privacidad</a>
       <a href="https://x.com/criscamilotv" target="_blank" rel="noopener noreferrer">X (@criscamilotv)</a>
       <a href="mailto:doblectabares@gmail.com">doblectabares@gmail.com</a>
     </div>
     <p>© 2026 Orion's Journey — Cristian Tabares</p>
   </footer>
+
+  <!-- Interactive Floating Orion in Bottom-Right Corner -->
+  <canvas id="orionFlightTrail"></canvas>
+  <div class="floating-orion idle" id="floatingOrion" title="Orión">
+    <span class="orion-hint" data-i18n="orion_hint">¡Tócame! ✨</span>
+    <img src="images/orion_default.png" alt="Orión flotante" />
+  </div>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <img id="lightboxImg" src="" alt="Vista ampliada" />
@@ -449,10 +486,10 @@
   <script>
     const i18n = {
       es: {
-        nav_story: "Historia", nav_planets: "Planetas", nav_gameplay: "Jugabilidad", nav_gallery: "Galería", nav_privacy: "Privacidad",
+        nav_story: "Historia", nav_planets: "Planetas", nav_gameplay: "Jugabilidad", nav_gallery: "Galería", nav_lab: "Laboratorio GPU", nav_privacy: "Privacidad",
         hero_badge: "ANDROID & PC • 2.5D TOY-REALISTA",
         hero_desc: "Despierta en un planeta en ruinas sin recuerdos. Impúlsate a través de Aros de gravedad, supera 4 planetas llenos de secretos, enfréntate a sus guardianes y crea tus propios niveles en Orion's Maker.",
-        hero_cta1: "Ver Capturas", hero_cta2: "Conocer el Inicio",
+        hero_cta1: "Ver Capturas", hero_cta2: "Conocer el Inicio", hero_cta3: "🧪 Laboratorio GPU", orion_hint: "¡Tócame! ✨",
         story_title: "El Comienzo de la Historia", story_sub: "Sin spoilers: todo empieza con una caída y una sola pregunta.",
         c1_1: "\"Dicen que todo viaje empieza con un paso. El mío empezó con una caída.\"",
         c1_2: "\"Desperté sin nombre, sin pasado... sin nadie. Solo arena y una pregunta: ¿dónde estoy?\"",
@@ -479,10 +516,10 @@
         s1: "Menú Principal", s2: "Selector de Planetas", s3: "Selector de Niveles", s4: "Orion's Maker — Editor de Niveles"
       },
       en: {
-        nav_story: "Story", nav_planets: "Planets", nav_gameplay: "Gameplay", nav_gallery: "Gallery", nav_privacy: "Privacy",
+        nav_story: "Story", nav_planets: "Planets", nav_gameplay: "Gameplay", nav_gallery: "Gallery", nav_lab: "GPU Lab", nav_privacy: "Privacy",
         hero_badge: "ANDROID & PC • 2.5D TOY-REALISTIC",
         hero_desc: "Wake up on a ruined planet with no memories. Launch through gravity Rings, cross 4 secret-filled planets, face their guardians, and build your own levels in Orion's Maker.",
-        hero_cta1: "View Screenshots", hero_cta2: "Read the Beginning",
+        hero_cta1: "View Screenshots", hero_cta2: "Read the Beginning", hero_cta3: "🧪 GPU Lab", orion_hint: "Tap me! ✨",
         story_title: "The Beginning of the Story", story_sub: "Spoiler-free: it all begins with a fall and a single question.",
         c1_1: "\"They say every journey begins with a step. Mine began with a fall.\"",
         c1_2: "\"I woke up with no name, no past... no one. Only sand and one question: where am I?\"",
@@ -603,6 +640,219 @@
         requestAnimationFrame(render);
       }
       requestAnimationFrame(render);
+    })();
+
+    // Live 2.5D Bomb Card (Sparking fuse + warm red-orange heat pulse!)
+    (function initBombCard() {
+      const c = document.getElementById("bombCard");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const img = new Image();
+      img.src = "images/enemy_bomb.png";
+      function render(ts) {
+        const t = ts * 0.001;
+        const w = c.width, h = c.height, cx = w * 0.5, cy = h * 0.56;
+        ctx.clearRect(0, 0, w, h);
+        const pulse = 0.5 + 0.5 * Math.sin(t * 7.0);
+        const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 44);
+        g.addColorStop(0, `rgba(255, 110, 35, ${0.22 + pulse * 0.16})`);
+        g.addColorStop(1, "rgba(255, 60, 15, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fill();
+
+        if (img.complete && img.naturalWidth > 0) {
+          const sc = (68 / img.naturalHeight) * (1 + pulse * 0.035);
+          const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+          ctx.drawImage(img, cx - dw * 0.5, cy - dh * 0.5, dw, dh);
+        }
+        // Sparkling animated fuse tip
+        const fx = cx + 16, fy = cy - 30;
+        for (let i = 0; i < 6; i++) {
+          const a = t * 8.5 + i * 1.05;
+          const r = 4 + ((t * 24 + i * 5) % 9);
+          ctx.fillStyle = i % 2 === 0 ? "#fff696" : "#ff8624";
+          ctx.beginPath(); ctx.arc(fx + Math.cos(a) * r, fy + Math.sin(a) * r, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(fx, fy, 3.2 + pulse * 1.2, 0, Math.PI * 2); ctx.fill();
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // Live 2.5D Electric Eel Card (Cyan bioluminescent aura + crackling bolts!)
+    (function initEelCard() {
+      const c = document.getElementById("eelCard");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const img = new Image();
+      img.src = "images/enemy_anguila.png";
+      function render(ts) {
+        const t = ts * 0.001;
+        const w = c.width, h = c.height, cx = w * 0.5, cy = h * 0.52;
+        ctx.clearRect(0, 0, w, h);
+        const pulse = 0.5 + 0.5 * Math.sin(t * 9.0);
+        const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
+        g.addColorStop(0, `rgba(44, 242, 255, ${0.28 + pulse * 0.16})`);
+        g.addColorStop(1, "rgba(44, 242, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, cy, 46, 0, Math.PI * 2); ctx.fill();
+
+        const bob = Math.sin(t * 4.2) * 3.0;
+        if (img.complete && img.naturalWidth > 0) {
+          const sc = 82 / img.naturalWidth;
+          const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
+          ctx.drawImage(img, cx - dw * 0.5, cy + bob - dh * 0.5, dw, dh);
+        }
+        // Subtle crackling electric arcs around the eel
+        ctx.save();
+        ctx.strokeStyle = "rgba(155, 250, 255, 0.85)";
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = "round";
+        for (let b = 0; b < 2; b++) {
+          ctx.beginPath();
+          const yOff = b === 0 ? -16 : 16;
+          for (let s = 0; s <= 5; s++) {
+            const px = cx - 32 + s * 12.8;
+            const py = cy + bob + yOff + Math.sin(t * 28 + s * 2.7 + b * 4) * 5.5;
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    })();
+
+    // Interactive Floating Orion: sits in bottom-right corner; on tap/click, launches randomly across the screen!
+    (function initFloatingOrion() {
+      const el = document.getElementById("floatingOrion");
+      const trailCanvas = document.getElementById("orionFlightTrail");
+      if (!el || !trailCanvas) return;
+      const tCtx = trailCanvas.getContext("2d");
+      let flying = false;
+      let ox = 0, oy = 0, vx = 0, vy = 0, rot = 0, vRot = 0, flightTime = 0, maxFlight = 2.0;
+      const sparks = [];
+
+      function resizeTrail() {
+        trailCanvas.width = window.innerWidth;
+        trailCanvas.height = window.innerHeight;
+      }
+      resizeTrail();
+      window.addEventListener("resize", resizeTrail);
+
+      function launchOrion() {
+        const rect = el.getBoundingClientRect();
+        ox = rect.left + rect.width * 0.5;
+        oy = rect.top + rect.height * 0.5;
+
+        // Random energetic launch upward / left / diagonal across the viewport!
+        const angleDeg = 115 + Math.random() * 52; // up-left to straight-up arc
+        const rad = (angleDeg * Math.PI) / 180;
+        const speed = 680 + Math.random() * 340;
+        vx = Math.cos(rad) * speed * (Math.random() < 0.25 ? -0.45 : 1.0);
+        vy = -Math.abs(Math.sin(rad) * speed) - 180;
+        vRot = (Math.random() < 0.5 ? -1 : 1) * (420 + Math.random() * 320);
+        flightTime = 0;
+        maxFlight = 2.1 + Math.random() * 0.5;
+        flying = true;
+        el.classList.remove("idle");
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+        el.style.left = (ox - rect.width * 0.5) + "px";
+        el.style.top = (oy - rect.height * 0.5) + "px";
+
+        // Burst of cyan-gold stars on launch
+        for (let i = 0; i < 14; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 60 + Math.random() * 190;
+          sparks.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.65, maxLife: 0.65, r: 2.5 + Math.random() * 3, col: i % 2 === 0 ? "#32f0ff" : "#ffd56b" });
+        }
+      }
+
+      el.addEventListener("click", launchOrion);
+
+      let lastTs = performance.now();
+      function step(ts) {
+        const dt = Math.min(0.04, (ts - lastTs) * 0.001);
+        lastTs = ts;
+
+        tCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+
+        if (flying) {
+          flightTime += dt;
+          const sz = el.offsetWidth || 78;
+          const half = sz * 0.5;
+          const vw = window.innerWidth, vh = window.innerHeight;
+          const homeX = vw - 20 - half;
+          const homeY = vh - 20 - half;
+
+          if (flightTime < maxFlight * 0.72) {
+            vy += 680 * dt;
+            ox += vx * dt;
+            oy += vy * dt;
+            rot += vRot * dt;
+
+            // Elastic bounces off viewport walls so Orion zooms all around the screen!
+            if (ox < half) { ox = half; vx = Math.abs(vx) * 0.85; }
+            if (ox > vw - half) { ox = vw - half; vx = -Math.abs(vx) * 0.85; }
+            if (oy < half) { oy = half; vy = Math.abs(vy) * 0.80; }
+            if (oy > vh - half) { oy = vh - half; vy = -Math.abs(vy) * 0.78; }
+
+            if (Math.random() < 0.75) {
+              sparks.push({
+                x: ox + (Math.random() - 0.5) * 18,
+                y: oy + (Math.random() - 0.5) * 18,
+                vx: (Math.random() - 0.5) * 40,
+                vy: (Math.random() - 0.5) * 40,
+                life: 0.55, maxLife: 0.55,
+                r: 2.0 + Math.random() * 2.8,
+                col: Math.random() < 0.6 ? "#2cf2ff" : "#ff6ce8"
+              });
+            }
+          } else {
+            // Smooth homing glide back into the bottom-right corner
+            const k = Math.min(1, dt * 7.5);
+            ox += (homeX - ox) * k;
+            oy += (homeY - oy) * k;
+            rot += (0 - rot) * k;
+            if (Math.hypot(homeX - ox, homeY - oy) < 2.5 && flightTime >= maxFlight) {
+              flying = false;
+              rot = 0;
+              el.style.left = "";
+              el.style.top = "";
+              el.style.right = "";
+              el.style.bottom = "";
+              el.style.transform = "";
+              el.classList.add("idle");
+            }
+          }
+
+          if (flying) {
+            el.style.left = (ox - half) + "px";
+            el.style.top = (oy - half) + "px";
+            el.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+          }
+        }
+
+        // Draw starlight trail particles
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.life -= dt;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          s.x += s.vx * dt; s.y += s.vy * dt;
+          const a = s.life / s.maxLife;
+          tCtx.save();
+          tCtx.globalAlpha = a;
+          tCtx.fillStyle = s.col;
+          tCtx.beginPath(); tCtx.arc(s.x, s.y, s.r * a, 0, Math.PI * 2); tCtx.fill();
+          tCtx.restore();
+        }
+
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     })();
   </script>
 </body>
